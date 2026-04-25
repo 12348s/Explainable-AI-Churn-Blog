@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Explainable AI for Customer Churn Prediction</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Georgia', serif;
+      background: #f9f9f7;
+      color: #1a1a1a;
+      line-height: 1.8;
+    }
+
+    /* NAV */
+    nav {
+      position: sticky;
+      top: 0;
+      background: #fff;
+      border-bottom: 1px solid #e0e0e0;
+      padding: 14px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 100;
+    }
+    nav .brand {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #2c3e8c;
+    }
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 28px;
+    }
+    nav ul a {
+      text-decoration: none;
+      font-size: 13px;
+      color: #555;
+      font-family: 'Arial', sans-serif;
+      letter-spacing: 0.5px;
+    }
+    nav ul a:hover { color: #2c3e8c; }
+
+    /* HERO */
+    .hero {
+      background: linear-gradient(135deg, #1a237e 0%, #2c3e8c 50%, #1565c0 100%);
+      color: white;
+      padding: 80px 40px 60px;
+      text-align: center;
+    }
+    .hero .tag {
+      display: inline-block;
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 5px 16px;
+      border-radius: 20px;
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+      font-family: 'Arial', sans-serif;
+    }
+    .hero h1 {
+      font-size: 42px;
+      font-weight: 700;
+      max-width: 800px;
+      margin: 0 auto 16px;
+      line-height: 1.25;
+    }
+    .hero h1 em {
+      font-style: italic;
+      color: #90caf9;
+    }
+    .hero .subtitle {
+      font-size: 16px;
+      color: rgba(255,255,255,0.8);
+      max-width: 600px;
+      margin: 0 auto 28px;
+      font-family: 'Arial', sans-serif;
+    }
+    .hero .meta {
+      font-size: 12px;
+      color: rgba(255,255,255,0.6);
+      font-family: 'Arial', sans-serif;
+      letter-spacing: 1px;
+    }
+    .hero .meta span { margin: 0 8px; }
+
+    /* LAYOUT */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 60px 40px;
+      display: grid;
+      grid-template-columns: 1fr 280px;
+      gap: 60px;
+      align-items: start;
+    }
+
+    /* MAIN CONTENT */
+    .content p {
+      font-size: 17px;
+      margin-bottom: 22px;
+      color: #2a2a2a;
+    }
+
+    .content h2 {
+      font-size: 26px;
+      color: #1a237e;
+      margin: 48px 0 16px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #e8eaf6;
+    }
+
+    .content h3 {
+      font-size: 19px;
+      color: #2c3e8c;
+      margin: 30px 0 12px;
+    }
+
+    /* CALLOUT BOX */
+    .callout {
+      background: #e8eaf6;
+      border-left: 4px solid #2c3e8c;
+      padding: 20px 24px;
+      margin: 28px 0;
+      border-radius: 0 8px 8px 0;
+    }
+    .callout .callout-label {
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #2c3e8c;
+      font-family: 'Arial', sans-serif;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .callout p {
+      font-size: 15px;
+      color: #1a237e;
+      margin: 0;
+    }
+
+    /* TABLE */
+    .table-wrap { overflow-x: auto; margin: 28px 0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: 'Arial', sans-serif;
+      font-size: 14px;
+    }
+    thead {
+      background: #1a237e;
+      color: white;
+    }
+    thead th {
+      padding: 12px 16px;
+      text-align: left;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+    tbody tr:nth-child(even) { background: #f0f2ff; }
+    tbody tr:nth-child(odd) { background: #fff; }
+    tbody td {
+      padding: 11px 16px;
+      border-bottom: 1px solid #e8eaf6;
+      color: #333;
+    }
+    .best { color: #1b5e20; font-weight: 700; }
+
+    /* PIPELINE STEPS */
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin: 28px 0;
+    }
+    .step {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      background: #fff;
+      border: 1px solid #e8eaf6;
+      border-radius: 10px;
+      padding: 18px 20px;
+    }
+    .step-num {
+      background: #1a237e;
+      color: white;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: 'Arial', sans-serif;
+      flex-shrink: 0;
+    }
+    .step-text strong {
+      display: block;
+      font-size: 15px;
+      color: #1a237e;
+      margin-bottom: 4px;
+      font-family: 'Arial', sans-serif;
+    }
+    .step-text p {
+      font-size: 14px;
+      color: #555;
+      margin: 0;
+    }
+
+    /* FINDINGS */
+    .findings {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin: 28px 0;
+    }
+    .finding {
+      background: #fff;
+      border: 1px solid #e8eaf6;
+      border-top: 3px solid #1a237e;
+      border-radius: 8px;
+      padding: 20px;
+    }
+    .finding .finding-num {
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #2c3e8c;
+      font-family: 'Arial', sans-serif;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .finding h4 {
+      font-size: 15px;
+      color: #1a237e;
+      margin-bottom: 8px;
+    }
+    .finding p {
+      font-size: 13px;
+      color: #555;
+      margin: 0;
+    }
+    .finding .action {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #1b5e20;
+      font-weight: 700;
+      font-family: 'Arial', sans-serif;
+    }
+
+    /* INSIGHT BOX */
+    .insight {
+      background: #1a237e;
+      color: white;
+      border-radius: 10px;
+      padding: 28px 32px;
+      margin: 36px 0;
+    }
+    .insight .insight-label {
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #90caf9;
+      font-family: 'Arial', sans-serif;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .insight p {
+      color: rgba(255,255,255,0.9);
+      font-size: 16px;
+      margin: 0;
+    }
+
+    /* SIDEBAR */
+    .sidebar { position: sticky; top: 80px; }
+    .sidebar-box {
+      background: #fff;
+      border: 1px solid #e8eaf6;
+      border-radius: 10px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+    .sidebar-box h4 {
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #2c3e8c;
+      font-family: 'Arial', sans-serif;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+    .sidebar-box ul {
+      list-style: none;
+    }
+    .sidebar-box ul li {
+      margin-bottom: 10px;
+    }
+    .sidebar-box ul li a {
+      font-size: 13px;
+      color: #444;
+      text-decoration: none;
+      font-family: 'Arial', sans-serif;
+    }
+    .sidebar-box ul li a:hover { color: #1a237e; }
+    .sidebar-box ul li::before {
+      content: "→ ";
+      color: #2c3e8c;
+      font-size: 12px;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .tag-item {
+      background: #e8eaf6;
+      color: #1a237e;
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-family: 'Arial', sans-serif;
+      font-weight: 600;
+    }
+
+    /* FOOTER */
+    footer {
+      background: #1a237e;
+      color: rgba(255,255,255,0.7);
+      text-align: center;
+      padding: 28px 40px;
+      font-size: 13px;
+      font-family: 'Arial', sans-serif;
+    }
+
+    @media (max-width: 768px) {
+      .container { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+      .findings { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 28px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="brand">DWDM Project Blog</div>
+  <ul>
+    <li><a href="#pipeline">Pipeline</a></li>
+    <li><a href="#models">Models</a></li>
+    <li><a href="#shap">SHAP</a></li>
+    <li><a href="#lime">LIME</a></li>
+    <li><a href="#insights">Insights</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="tag">DWDM Minor Project</div>
+  <h1>Explainable AI for <em>Customer Churn</em> Prediction</h1>
+  <p class="subtitle">Using Random Forest, AdaBoost, and Gradient Boosting with SHAP and LIME to produce actionable business insights</p>
+  <div class="meta">
+    <span>P. Swathika</span> /
+    <span>AP23110011250</span> /
+    <span>CSE</span> /
+    <span>April 2026</span> /
+    <span>10 min read</span>
+  </div>
+</div>
+
+<!-- MAIN LAYOUT -->
+<div class="container">
+  <main class="content">
+
+    <!-- INTRO -->
+    <p>Telecom companies lose significant revenue every time a customer leaves. Acquiring a new customer costs 5 to 7 times more than retaining an existing one. Standard machine learning models can predict whether a customer will churn — but they cannot tell you why. That is the gap this project addresses.</p>
+
+    <p>This project follows the complete DWDM pipeline: classification models are trained on a real-world dataset, XAI techniques are layered on top to interpret the predictions, and every finding is translated into a specific business action. The output is not a confusion matrix — it is a retention strategy.</p>
+
+    <div class="callout">
+      <div class="callout-label">Core Distinction</div>
+      <p>A standard classification project ends at accuracy. This project asks what comes after accuracy — why did the model predict this, and what should the business do about it?</p>
+    </div>
+
+    <!-- DATASET -->
+    <h2 id="pipeline">Dataset and the Class Imbalance Problem</h2>
+
+    <p>The dataset used is the Telco Customer Churn dataset from Kaggle by BlastChar. It contains 7,043 customer records with 21 features including contract type, tenure, monthly charges, internet service type, and payment method. The target variable is binary — churn yes or no.</p>
+
+    <p>The most important characteristic of this dataset is that it is class imbalanced. 73% of customers did not churn and only 27% did. If a model is trained on imbalanced data without correction, it will simply learn to predict no churn for everyone and still achieve 73% accuracy — while missing almost every actual churner. This connects directly to the Unit 3 topic on improving classification accuracy of class imbalanced data.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th>Type</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>tenure</td><td>Numeric</td><td>Months the customer has been with the company</td></tr>
+          <tr><td>MonthlyCharges</td><td>Numeric</td><td>Monthly billing amount</td></tr>
+          <tr><td>Contract</td><td>Categorical</td><td>Month-to-month, One year, Two year</td></tr>
+          <tr><td>PaymentMethod</td><td>Categorical</td><td>Electronic check, Mailed check, Bank transfer, Credit card</td></tr>
+          <tr><td>InternetService</td><td>Categorical</td><td>DSL, Fiber optic, No</td></tr>
+          <tr><td>Churn</td><td>Target</td><td>Yes or No — binary classification target</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- PREPROCESSING -->
+    <h2>Preprocessing Pipeline</h2>
+
+    <p>The preprocessing pipeline follows a strict order. Each decision was made deliberately to avoid data leakage and ensure evaluation results reflect true model performance on unseen data.</p>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-text">
+          <strong>Fix TotalCharges and drop nulls</strong>
+          <p>TotalCharges was stored as a string. Converted to numeric, dropped 11 rows with missing values. Final shape: 7,032 records.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-text">
+          <strong>Drop customerID and encode target</strong>
+          <p>customerID has no predictive value. Churn encoded as Yes → 1, No → 0.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-text">
+          <strong>One-hot encoding</strong>
+          <p>Applied get_dummies with drop_first=True to all 18 categorical features. Final feature count: 30 columns.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-text">
+          <strong>Train-test split FIRST at 80/20</strong>
+          <p>Split before SMOTE with stratify=y to preserve class distribution. This is non-negotiable — splitting after SMOTE causes data leakage.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">5</div>
+        <div class="step-text">
+          <strong>SMOTE on training data only</strong>
+          <p>Balanced training set from 4,130/1,495 to 4,130/4,130. Test set left untouched at natural imbalanced ratio.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">6</div>
+        <div class="step-text">
+          <strong>StandardScaler after SMOTE</strong>
+          <p>Fitted on training data only, then applied to both train and test. Fitting on test data would be another form of leakage.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODELS -->
+    <h2 id="models">Classification Models — Unit 3 Ensemble Methods</h2>
+
+    <p>Three ensemble classification models were trained, all covered under Unit 3 bagging, boosting, and ensemble methods.</p>
+
+    <h3>Random Forest — Bagging</h3>
+    <p>Builds 100 independent decision trees on random subsets of data and features. Takes a majority vote for the final prediction. Resistant to overfitting because the trees are built independently and their errors do not correlate.</p>
+
+    <h3>AdaBoost — Boosting</h3>
+    <p>Builds trees sequentially. Each new tree focuses more heavily on the examples the previous tree got wrong. Adapts to its own mistakes over iterations, gradually improving on the hardest cases.</p>
+
+    <h3>Gradient Boosting — Advanced Boosting</h3>
+    <p>Minimizes a loss function using gradient descent. Each tree corrects the residual errors of the previous one. Generally produces stronger predictions than AdaBoost at the cost of longer training time.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Model</th>
+            <th>Accuracy</th>
+            <th>Precision</th>
+            <th>Recall</th>
+            <th>F1-Score</th>
+            <th>ROC-AUC</th>
+            <th>TP</th>
+            <th>FP</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Random Forest</td>
+            <td>0.78</td>
+            <td>0.58</td>
+            <td>0.59</td>
+            <td>0.59</td>
+            <td>0.8150</td>
+            <td>221</td>
+            <td>160</td>
+          </tr>
+          <tr>
+            <td>AdaBoost</td>
+            <td>0.75</td>
+            <td>0.52</td>
+            <td>0.68</td>
+            <td>0.59</td>
+            <td>0.8129</td>
+            <td>256</td>
+            <td>234</td>
+          </tr>
+          <tr>
+            <td>Gradient Boosting</td>
+            <td>0.77</td>
+            <td>0.55</td>
+            <td class="best">0.66</td>
+            <td>0.60</td>
+            <td class="best">0.8290</td>
+            <td class="best">246</td>
+            <td>202</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout">
+      <div class="callout-label">Key Insight</div>
+      <p>For churn prediction, recall on the churn class matters more than overall accuracy. Missing a churner costs more than a false alarm. AdaBoost catches the most churners. Random Forest wastes the least retention budget on non-churners.</p>
+    </div>
+
+    <!-- SHAP -->
+    <h2 id="shap">XAI Layer — SHAP: Global Explanation</h2>
+
+    <p>SHAP stands for SHapley Additive Explanations. It is grounded in game theory. For every prediction the model makes, SHAP calculates exactly how much each feature contributed to pushing that prediction above or below the baseline average. A positive SHAP value means the feature pushes toward churn. A negative SHAP value means it pushes away.</p>
+
+    <p>SHAP TreeExplainer was applied to both Random Forest and Gradient Boosting. For AdaBoost, TreeExplainer is not compatible with its internal structure, so built-in feature importances were used instead. This incompatibility is itself a finding — not every model is equally explainable, and that matters when choosing a model for deployment.</p>
+
+    <h3>What SHAP revealed</h3>
+
+    <p>Both Random Forest and Gradient Boosting agreed on the same top three churn drivers. Electronic check payment was the strongest signal — customers paying by electronic check have significantly higher churn risk. Fiber optic internet service was the second driver. Short tenure was the third — new customers in their first few months are the most vulnerable.</p>
+
+    <p>When three independent models trained on the same data all identify the same top features, it confirms these are genuine patterns in the data and not artifacts of any single algorithm. The business can trust these findings.</p>
+
+    <!-- LIME -->
+    <h2 id="lime">XAI Layer — LIME: Local Explanation</h2>
+
+    <p>LIME stands for Local Interpretable Model-Agnostic Explanations. While SHAP answers the global question — what drives churn across all customers — LIME answers the local question: why is this specific customer predicted to churn?</p>
+
+    <p>LIME works by taking one customer's data, creating slightly modified versions of that customer, asking the model to predict on all those versions, and fitting a simple linear model locally around that one point. The output is a ranked list of features that drove that specific prediction — human-readable and immediately actionable.</p>
+
+    <h3>High Risk Customer — 100% Churn Probability</h3>
+    <p>LIME identified four factors stacking against this customer: electronic check payment as the biggest driver, no two-year contract meaning they are on month-to-month, very short tenure meaning they are brand new, and very low total charges confirming no history with the company.</p>
+
+    <h3>Low Risk Customer — 0% Churn Probability</h3>
+    <p>The opposite profile entirely. No electronic check, very high total charges, long tenure, and a two-year contract. A loyal, committed, long-standing customer with every protective factor in place.</p>
+
+    <div class="insight">
+      <div class="insight-label">The LIME Advantage</div>
+      <p>Instead of sending a blanket retention offer to all customers, LIME tells the marketing team exactly what to offer each individual — switch their payment method, upgrade their contract, or improve their service — based on the specific reasons that customer is at risk.</p>
+    </div>
+
+    <!-- INSIGHTS -->
+    <h2 id="insights">Actionable Business Insights</h2>
+
+    <p>This is where the project goes beyond standard classification and beyond XAI as a concept. Every finding from SHAP and LIME was translated into a specific business decision.</p>
+
+    <div class="findings">
+      <div class="finding">
+        <div class="finding-num">Finding 01</div>
+        <h4>Electronic Check is the #1 Churn Signal</h4>
+        <p>All three models agree. Electronic check users have less financial commitment than automatic payment customers and churn at significantly higher rates.</p>
+        <div class="action">→ Offer 5–10% discount to switch to automatic payment in months 1–6</div>
+      </div>
+      <div class="finding">
+        <div class="finding-num">Finding 02</div>
+        <h4>First 6 Months is the Highest Risk Window</h4>
+        <p>LIME confirmed short tenure as the top individual driver. SHAP confirmed it globally. New customers are the most vulnerable segment.</p>
+        <div class="action">→ Create a First 6 Months onboarding retention program with month-3 outreach</div>
+      </div>
+      <div class="finding">
+        <div class="finding-num">Finding 03</div>
+        <h4>Fiber Optic Users Need Value Reinforcement</h4>
+        <p>Fiber optic customers pay more and churn more. They have more alternatives in the market and higher price sensitivity.</p>
+        <div class="action">→ Bundle fiber optic with free tech support or streaming add-ons</div>
+      </div>
+      <div class="finding">
+        <div class="finding-num">Finding 04</div>
+        <h4>Two-Year Contracts are the Strongest Retention Tool</h4>
+        <p>LIME showed no two-year contract as the second biggest churn driver for the high risk customer. Customers on two-year contracts almost never leave.</p>
+        <div class="action">→ Prioritize converting month-to-month customers to annual contracts</div>
+      </div>
+    </div>
+
+    <!-- CONCLUSION -->
+    <h2>Conclusion — What XAI Adds to DWDM</h2>
+
+    <p>Data mining models are powerful at finding patterns and making predictions, but on their own they are black boxes. You get an answer but no explanation. That is the gap XAI closes.</p>
+
+    <p>By applying SHAP on top of the classification models, the output of Random Forest and Gradient Boosting was turned into a ranked, directional explanation of what drives every prediction — globally across all customers. By applying LIME, individual predictions were explained at the customer level, enabling personalized action rather than generic strategy.</p>
+
+    <p>DWDM finds the pattern. XAI explains it. And the explanation is what makes the pattern useful. Without XAI, this project ends at a confusion matrix. With XAI, it ends with four specific business decisions a company can implement the next day.</p>
+
+    <div class="insight">
+      <div class="insight-label">Core Takeaway</div>
+      <p>A prediction model alone is not enough. Explainability is what turns a black box into a trustworthy business tool.</p>
+    </div>
+
+  </main>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-box">
+      <h4>Contents</h4>
+      <ul>
+        <li><a href="#pipeline">Dataset and Pipeline</a></li>
+        <li><a href="#models">Classification Models</a></li>
+        <li><a href="#shap">SHAP — Global XAI</a></li>
+        <li><a href="#lime">LIME — Local XAI</a></li>
+        <li><a href="#insights">Actionable Insights</a></li>
+      </ul>
+    </div>
+
+    <div class="sidebar-box">
+      <h4>Models Used</h4>
+      <ul>
+        <li><a href="#">Random Forest</a></li>
+        <li><a href="#">AdaBoost</a></li>
+        <li><a href="#">Gradient Boosting</a></li>
+      </ul>
+    </div>
+
+    <div class="sidebar-box">
+      <h4>XAI Techniques</h4>
+      <ul>
+        <li><a href="#">SHAP — Global</a></li>
+        <li><a href="#">LIME — Local</a></li>
+        <li><a href="#">Feature Importance</a></li>
+      </ul>
+    </div>
+
+    <div class="sidebar-box">
+      <h4>Tags</h4>
+      <div class="tag-list">
+        <span class="tag-item">DWDM</span>
+        <span class="tag-item">XAI</span>
+        <span class="tag-item">SHAP</span>
+        <span class="tag-item">LIME</span>
+        <span class="tag-item">Churn</span>
+        <span class="tag-item">Random Forest</span>
+        <span class="tag-item">AdaBoost</span>
+        <span class="tag-item">SMOTE</span>
+        <span class="tag-item">Classification</span>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<footer>
+  <p>P. Swathika · AP23110011250 · CSE · DWDM Minor Project · April 2026</p>
+</footer>
+
+</body>
+</html>
